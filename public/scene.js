@@ -60,13 +60,20 @@ class Kit {
 
 /* ---------- textures ---------- */
 const cv = (w, h, f) => { const c = document.createElement('canvas'); c.width = w; c.height = h; f(c.getContext('2d'), w, h); const t = new T.CanvasTexture(c); t.colorSpace = T.SRGBColorSpace; t.anisotropy = 8; return t; };
+const LOGO = '\u2063';
+const paintLogo = (c, x, y, w, h) => {
+  const v = document.querySelector('.lg2'); if (!v) return; const b = v.viewBox.baseVal, s = Math.min(w / b.width, h / b.height);
+  c.save(); c.translate(x - b.width * s / 2 - b.x * s, y - b.height * s / 2 - b.y * s); c.scale(s, s);
+  for (const e of v.querySelectorAll('path')) { c.save(); const m = e.transform.baseVal.consolidate()?.matrix; if (m) c.transform(m.a, m.b, m.c, m.d, m.e, m.f); c.fillStyle = e.getAttribute('fill') === '#fff' ? '#0a2229' : '#e2361d'; c.fill(new Path2D(e.getAttribute('d')), 'evenodd'); c.restore(); }
+  c.restore();
+};
 const paintSide = (c, w, h, text, L) => {
   c.fillStyle = '#f5f6f4'; c.fillRect(0, 0, w, h);
   // livery: a slanted red block at the nose end
   c.fillStyle = '#e2361d'; c.beginPath(); c.moveTo(w, 0); c.lineTo(w * .905, 0); c.lineTo(w * .855, h); c.lineTo(w, h); c.fill();
   c.fillStyle = '#0a2229'; c.beginPath(); c.moveTo(w * .893, 0); c.lineTo(w * .881, 0); c.lineTo(w * .831, h); c.lineTo(w * .843, h); c.fill();
   const n = Math.round(L / 1.05); for (let i = 1; i < n; i++) { c.fillStyle = 'rgba(10,34,41,.10)'; c.fillRect(i * w / n - 1.5, 0, 3, h); c.fillStyle = 'rgba(255,255,255,.55)'; c.fillRect(i * w / n + 1.5, 0, 2, h); }
-  if (!text) return;
+  if (!text) return; if (text === LOGO) return paintLogo(c, w * .42, h * .5, w * .7, h * .74);
   let s = h * .62; const max = w * .74, F = () => { c.font = `800 ${s}px Archivo, Arial, sans-serif`; try { c.fontStretch = 'expanded'; } catch (e) { } };
   F(); const m = c.measureText(text).width; if (m > max) { s *= max / m; F(); }
   c.fillStyle = '#0a2229'; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText(text, w * .42, h * .53);
@@ -182,7 +189,7 @@ function truck(kind, text = 'Dispatched!', long = 12.6) {
   const sideM = new T.MeshStandardMaterial({ map, roughness: .36 });
   // the far side is drawn mirrored nose to tail so the red block still sits at the cab
   const far = document.createElement('canvas'); far.width = tw; far.height = th; const fmap = new T.CanvasTexture(far); fmap.colorSpace = T.SRGBColorSpace; const fc = far.getContext('2d');
-  const drawFar = () => { fc.save(); fc.clearRect(0, 0, tw, th); fc.translate(tw, 0); fc.scale(-1, 1); paintSide(fc, tw, th, '', L); fc.restore(); fc.font = ctx.font; try { fc.fontStretch = 'expanded'; } catch (e) { } fc.fillStyle = '#0a2229'; fc.textAlign = 'center'; fc.textBaseline = 'middle'; fc.fillText(word, tw * .58, th * .53); fmap.needsUpdate = true; }; drawFar(); document.fonts?.load('800 100px Archivo').then(drawFar, () => { });
+  const drawFar = () => { fc.save(); fc.clearRect(0, 0, tw, th); fc.translate(tw, 0); fc.scale(-1, 1); paintSide(fc, tw, th, '', L); fc.restore(); if (word === LOGO) { paintLogo(fc, tw * .58, th * .5, tw * .7, th * .74); fmap.needsUpdate = true; return; } fc.font = ctx.font; try { fc.fontStretch = 'expanded'; } catch (e) { } fc.fillStyle = '#0a2229'; fc.textAlign = 'center'; fc.textBaseline = 'middle'; fc.fillText(word, tw * .58, th * .53); fmap.needsUpdate = true; }; drawFar(); document.fonts?.load('800 100px Archivo').then(drawFar, () => { });
   const pg = new T.PlaneGeometry(L - .1, sh), s1 = new T.Mesh(pg, sideM), s2 = new T.Mesh(pg, new T.MeshStandardMaterial({ map: fmap, roughness: .36 }));
   s1.position.set(cx, y0 + H / 2 + .03, hw + .006); s2.position.set(cx, y0 + H / 2 + .03, -hw - .006); s2.rotation.y = PI; s1.receiveShadow = s2.receiveShadow = true; body.add(s1, s2);
   const tape = cv(64, 8, (c) => { c.fillStyle = '#d21f12'; c.fillRect(0, 0, 38, 8); c.fillStyle = '#fff'; c.fillRect(38, 0, 26, 8); }); tape.wrapS = T.RepeatWrapping; tape.repeat.x = L / .75;
@@ -328,9 +335,9 @@ function showroom(canvas, first) {
 /* ---------- the sign up strip ---------- */
 function strip(canvas) {
   const R = renderer(canvas, true), S = new T.Scene(), cam = new T.OrthographicCamera(-1, 1, 1, -1, .1, 200); S.environment = makeEnv(R, '#6f9fae', '#ffe1c6', '#1d2527'); const key = new T.DirectionalLight(0xffecd6, 3); key.position.set(8, 16, 14); S.add(key, new T.HemisphereLight(0xcfe6ee, 0x2a2f30, 1.1));
-  const all = {}, get = k => all[k] ??= (() => { const t = truck(k, name, innerWidth < 700 ? 9.4 : 12.6); t.lamps(.8, .4); t.g.visible = false; S.add(t.g); return t; })(); let name = 'Your name here', cur = get('dry'), x = 0, to = 0; cur.g.visible = true;
+  const all = {}, get = k => all[k] ??= (() => { const t = truck(k, name, innerWidth < 700 ? 9.4 : 12.6); t.lamps(.8, .4); t.g.visible = false; S.add(t.g); return t; })(); let name = LOGO, cur = get('dry'), x = 0, to = 0; cur.g.visible = true;
   const L = loop(R, canvas, (dt, w, h) => { const H = w < 700 ? 6.8 : 5.5, cy = H / 2 - .7, W = H * w / h, yaw = .3, c = Math.cos(yaw); cam.left = -W / 2; cam.right = W / 2; cam.top = H / 2; cam.bottom = -H / 2; const px = x; x += (to - x) * (calm ? 1 : 1 - Math.exp(-dt * 6)); const half = W / 2 / c, a = -half - cur.back + .7, b = half - cur.front - 1.6, q = lerp(a, Math.max(a, b), x); cur.roll((x - px) * (b - a)); cur.g.position.x = q; cam.position.set(Math.sin(yaw) * 60, cy + 7, Math.cos(yaw) * 60); cam.lookAt(0, cy, 0); cam.updateProjectionMatrix(); R.render(S, cam); });
-  return { run: L.run, once: L.once, go: v => { to = clamp(v); }, set(k, n) { if (n !== name) { name = n; for (const t of Object.values(all)) t.setName(n); } const t = get(k); if (t !== cur) { cur.g.visible = false; cur = t; cur.g.visible = true; } } };
+  return { run: L.run, once: L.once, go: v => { to = clamp(v); }, set(k, n) { n ||= LOGO; if (n !== name) { name = n; for (const t of Object.values(all)) t.setName(n); } const t = get(k); if (t !== cur) { cur.g.visible = false; cur = t; cur.g.visible = true; } } };
 }
 const ok = () => { try { const c = document.createElement('canvas'); return !!(c.getContext('webgl2') || c.getContext('webgl')); } catch (e) { return false; } };
 return { film, showroom, strip, ok, hold: false };
