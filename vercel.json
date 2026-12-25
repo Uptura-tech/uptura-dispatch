@@ -28,7 +28,7 @@
    ]
   },
   {
-   "source": "/(three.min.js|archivo.woff2|og.jpg|favicon.svg)",
+   "source": "/(three.min.js|archivo.woff2|og.jpg|favicon.svg|favicon.ico|apple-touch-icon.png|logo.png)",
    "headers": [
     {
      "key": "Cache-Control",
