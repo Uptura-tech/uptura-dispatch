@@ -13,7 +13,7 @@ A truck dispatcher finds loads for a carrier, checks the broker, negotiates the 
 6% of the gross for dry vans, 7% for reefers and 8% for box trucks. You only pay on loads we book.
 
 ### When do I pay you?
-Every Saturday at 10 am Eastern. We charge the card you gave us for the loads we booked that week. If the card fails, dispatch pauses until it is sorted.
+You get one invoice every Friday at 5 pm Eastern for the loads we booked that week. Pay it by card, Apple Pay or Cash App Pay. If it is still unpaid on Monday at 9 am Eastern, we charge the card you saved. If that fails, dispatch pauses until it is sorted.
 
 ### Which trucks do you dispatch?
 Dry vans and reefers at 48 and 53 feet, and box trucks at 16, 20, 24 and 26 feet.
