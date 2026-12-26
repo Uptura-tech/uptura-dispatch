@@ -6,45 +6,42 @@ Phone 406 235 6305, email info@uptura.net, site https://dispatch.uptura.net/
 
 ## Questions and answers
 
-### What does a truck dispatcher do?
-A truck dispatcher finds loads for a carrier, checks the broker, negotiates the rate and handles the paperwork. The carrier keeps its own authority and decides which loads to take.
-
-### How much does Uptura Dispatch charge?
-6% of the gross for dry vans, 7% for reefers and 8% for box trucks. You only pay on loads we book.
-
-### When do I pay you?
-You get one invoice every Friday at 5 pm Eastern for the loads we booked that week. Pay it by card, Apple Pay or Cash App Pay. If it is still unpaid on Monday at 9 am Eastern, we charge the card you saved. If that fails, dispatch pauses until it is sorted.
-
-### Which trucks do you dispatch?
-Dry vans and reefers at 48 and 53 feet, and box trucks at 16, 20, 24 and 26 feet.
-
-### Do I have to take every load you find?
-No. You can turn down any load for any reason. We book only after you say yes.
-
-### What is a good rate per mile right now?
-DAT put the national spot average at $3.22 a mile for dry vans and $3.64 for reefers in the week of December 12 to 18, 2026, fuel included. Your own rate depends on the lane, the season and how many trucks are nearby.
-
 ### Do I need my own MC authority?
-Yes. We work with carriers who have active authority and insurance. If you are leased on to another carrier, that carrier handles your loads.
+Yes. You need active authority and your own insurance. If you're leased on to another carrier, their office handles your loads.
 
 ### What papers do you need from me?
-Your authority letter, insurance certificate and W9. If you use a factoring company, send us their notice as well.
-
-### How do you check a broker?
-We look at their credit, how many days they take to pay and how long they have held authority. If something is off, we skip the load.
-
-### Who pays me for the load?
-The broker or your factoring company pays you directly. The freight money never comes through us.
-
-### What happens if a broker does not pay?
-That claim is between you and the broker, which is why we check them before we book. We send you the paperwork you need to chase it.
+Your authority letter, your insurance certificate and a W9. If you use a factoring company, send us their notice too.
 
 ### Do you work with factoring companies?
 Yes. Give us their details when you sign up and we send them your delivery receipts.
 
-### Is Uptura Dispatch a freight broker?
-No. We are a dispatch service. We are not a broker and not a motor carrier, and we work for you.
+### What if a broker doesn't pay?
+That claim is between you and the broker, which is why we check them before we book. We'll send you the paperwork you need to chase it.
 
-### How do I stop using you?
+### What if my card fails?
+We stop booking new loads until that invoice is paid. You get a link to pay it or save another card, and we start again as soon as it goes through.
+
+### What is a good rate per mile right now?
+DAT put the national spot average at $3.22 a mile for dry vans and $3.64 for reefers in the week of December 12 to 18, 2026, fuel included. Your own rate depends on the lane, the season and how many trucks are nearby.
+
+### Is Uptura Dispatch a freight broker?
+No. We're a dispatch service and we work for you. We're not a broker and not a motor carrier.
+
+### What does a truck dispatcher do?
+Finds loads for a carrier, checks the broker, argues the rate and handles the paperwork. The carrier keeps its own authority and picks which loads to take.
+
+### How much does Uptura Dispatch charge?
+6% of the gross for dry vans, 7% for reefers and 8% for box trucks. You only pay on loads we book.
+
+### When do I pay?
+You get one invoice every Friday at 5 pm Eastern for the loads we booked that week. Pay it by card, Apple Pay or Cash App Pay. If it is still unpaid on Monday at 9 am Eastern, we charge the card you saved.
+
+### Which trucks do you dispatch?
+Dry vans and reefers at 48 and 53 feet, and box trucks at 16, 20, 24 and 26 feet.
+
+### Do I have to take every load?
+No. You can turn down any load for any reason. We book only after you say yes.
+
+### How do I stop?
 Give us one week of notice. You only owe for loads already booked.
 

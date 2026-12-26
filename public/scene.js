@@ -226,7 +226,7 @@ const loop = (R, el, tick) => {
 /* ---------- the highway ---------- */
 const TL = 240;
 const pineGeo = () => { const k = new Kit(), g = new T.BufferGeometry(); [[1.62, 2.7, 2], [1.24, 2.4, 3.5], [.8, 2.2, 5]].forEach(c => k.add('a', new T.ConeGeometry(c[0], c[1], 7, 1), 0, c[2], 0, 0, rnd() * 2)); k.add('b', new T.CylinderGeometry(.16, .22, 1, 5), 0, .4, 0); const a = k.geo('a'), b = k.geo('b'), n = a.attributes.position.count, m = b.attributes.position.count, P = new Float32Array((n + m) * 3), N = new Float32Array((n + m) * 3), C = new Float32Array((n + m) * 3); P.set(a.attributes.position.array); P.set(b.attributes.position.array, n * 3); N.set(a.attributes.normal.array); N.set(b.attributes.normal.array, n * 3); for (let i = 0; i < n + m; i++) { const y = P[i * 3 + 1], q = i < n ? [.012 + y * .0032, .05 + y * .0092, .036 + y * .0056] : [.07, .042, .026]; C.set(q, i * 3); } g.setAttribute('position', new T.BufferAttribute(P, 3)); g.setAttribute('normal', new T.BufferAttribute(N, 3)); g.setAttribute('color', new T.BufferAttribute(C, 3)); return g; };
-const hgt = (x, z) => { const a = Math.abs(z + 1.5), k = 2 * PI / TL, u = ss(11, 90, a); return -.12 + u * (6 + 5 * Math.sin(k * 2 * x + z * .03) + 3.4 * Math.sin(k * 5 * x - z * .07 + 1) + 1.6 * Math.sin(k * 11 * x + z * .16)) + ss(80, 210, a) * 16; };
+const hgt = (x, z) => { const a = Math.abs(z + 1.5), k = 2 * PI / TL, u = z > 0 ? ss(46, 125, a) : ss(11, 90, a); return -.12 + u * (6 + 5 * Math.sin(k * 2 * x + z * .03) + 3.4 * Math.sin(k * 5 * x - z * .07 + 1) + 1.6 * Math.sin(k * 11 * x + z * .16)) + ss(80, 210, a) * 16; };
 function world() {
   const G = new T.Group(), tiles = [];
   const tg = new T.PlaneGeometry(TL, 460, 22, 40).rotateX(-PI / 2), p = tg.attributes.position; for (let i = 0; i < p.count; i++) p.setY(i, hgt(p.getX(i), p.getZ(i)));
@@ -266,13 +266,13 @@ const SKY = [
 ].map(o => { for (const k in o) if (typeof o[k] === 'string') o[k] = new T.Color(o[k]); else if (Array.isArray(o[k])) o[k] = V(...o[k]).normalize(); return o; });
 // camera per chapter: position, look at, field of view, picture shift (right, down), road speed
 const WIDE = [
-  { p: [10, 1.9, 20.5], l: [-2.6, 2.5, 0], f: 36, s: [.03, .2], v: 1 },
+  { p: [10, 1.9, 20.5], l: [-2.6, 2.5, 0], f: 36, s: [.03, .245], v: 1 },
   { p: [-19, 25, 27], l: [-3, 0, -1], f: 34, s: [.2, .02], v: 1 },
   { p: [19.5, 1.55, 7.6], l: [2, 2.1, 0], f: 30, s: [-.2, .1], v: 1 },
-  { p: [14.6, 2.7, 8.2], l: [3, 2.3, 0], f: 31, s: [.2, .07], v: 1 },
+  { p: [17.4, 2.8, 10.2], l: [3, 2.3, 0], f: 31, s: [.27, .1], v: 1 },
   { p: [-31, 5.4, 13.5], l: [-3, 2.6, -1], f: 32, s: [-.2, .1], v: 1.25 },
   { p: [4.5, 2.7, 39], l: [-3.4, 3, 0], f: 31, s: [.21, .2], v: 0 },
-  { p: [-26, 3.4, 10.5], l: [4, 2.6, -1], f: 38, s: [-.02, .12], v: 1 }
+  { p: [-35, 3.7, 14], l: [4, 2.6, -1], f: 38, s: [-.05, .24], v: 1 }
 ];
 const TALL = [
   { p: [22.8, 3.4, 34.6], l: [-1.3, 2.2, 0], f: 44, s: [0, .2], v: 1 },
@@ -302,7 +302,7 @@ function film(canvas, chapters, onP) {
     const v = lerp(a.v, b.v, f) * 23, d = calm ? 0 : v * dt + Math.abs(q - pp) * 26; dist += d; W.move(dist); intro = Math.min(1, intro + dt / 2.1); const e = 1 - Math.pow(1 - intro, 3); tr.g.position.x = lerp(-46, 0, e); tr.roll(d + (e < 1 ? 46 * (dt / 2.1) * 3 * Math.pow(1 - intro, 2) : 0)); spot.position.x = tr.front + .2 + tr.g.position.x;
     const sh = Math.min(1, v / 23); tr.body.position.y = sh * (Math.sin(time * 9.1) * .008 + Math.sin(time * 5.3) * .009); tr.body.rotation.z = sh * Math.sin(time * 3.7) * .0011;
     mx = lerp(mx, tx, 1 - Math.exp(-dt * 3)); my = lerp(my, ty, 1 - Math.exp(-dt * 3)); a3.set(...a.p); b3.set(...b.p); cam.position.lerpVectors(a3, b3, f); cam.position.x += mx * 2.4 + (calm ? 0 : Math.sin(time * .23) * .35); cam.position.y = Math.max(.7, cam.position.y - my * 1.1 + (calm ? 0 : Math.sin(time * .31) * .12));
-    a3.set(...a.l); b3.set(...b.l); a3.lerp(b3, f); cam.fov = lerp(a.f, b.f, f); cam.aspect = w / h; const wide = w / h >= .8 ? clamp(1.62 / (w / h), 1, 1.5) : clamp(.47 / (w / h), tr.back < -12 ? 1.04 : .8, 1.25) * (tr.back < -12 && w < 700 ? 1.2 : 1); if (wide !== 1) cam.position.sub(a3).multiplyScalar(wide).add(a3); cam.lookAt(a3); const sx = lerp(a.s[0], b.s[0], f) * (w < 900 && w / h >= .8 ? .6 : 1) + (h < 480 ? .17 * (1 - Math.min(q, 1)) : 0), sy = lerp(a.s[1], b.s[1], f); cam.setViewOffset(w, h, -sx * w, -sy * h, w, h); cam.updateProjectionMatrix(); if (Math.abs(q - shq) > .012 || e < 1) { shq = q; R.shadowMap.needsUpdate = true; } sky.position.copy(cam.position); stars.position.copy(cam.position);
+    a3.set(...a.l); b3.set(...b.l); a3.lerp(b3, f); cam.fov = lerp(a.f, b.f, f); cam.aspect = w / h; const wide = w / h >= .8 ? clamp(1.62 / (w / h), 1, 1.5) : clamp(.47 / (w / h), tr.back < -12 ? 1.04 : .8, 1.25) * (tr.back < -12 && w < 700 ? 1.2 : 1); if (wide !== 1) cam.position.sub(a3).multiplyScalar(wide).add(a3); cam.lookAt(a3); const sx = lerp(a.s[0], b.s[0], f) * (w < 900 && w / h >= .8 ? .6 : 1) + (h < 480 ? .17 * (1 - Math.min(q, 1)) : 0), sy = lerp(a.s[1], b.s[1], f) + (w / h < .8 && h < 720 ? .1 * (1 - Math.min(q, 1)) : 0); cam.setViewOffset(w, h, -sx * w, -sy * h, w, h); cam.updateProjectionMatrix(); if (Math.abs(q - shq) > .012 || e < 1) { shq = q; R.shadowMap.needsUpdate = true; } sky.position.copy(cam.position); stars.position.copy(cam.position);
   };
   const L = loop(R, canvas, (dt, w, h) => { time += dt; pp = p; p += (target() - p) * (calm ? 1 : 1 - Math.exp(-dt * 8)); if (Math.abs(p - pp) < 1e-5) p = pp; p = clamp(p, 0, SKY.length - 1); apply(p, dt, w, h); R.render(S, cam); onP(p); });
   return { run: L.run, flash() { flash = 1.1; }, still(q) { p = pp = q; intro = 1; time = 1; const s = R.domElement; R.setPixelRatio(1); R.setSize(s.clientWidth, s.clientHeight, false); apply(q, .016, s.clientWidth, s.clientHeight); R.render(S, cam); onP(q); }, jump() { p = target(); } };
