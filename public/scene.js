@@ -127,7 +127,7 @@ const sides = (k, w, win, seams, handle) => {
 };
 const mirrors = (k, x, y, w) => { for (const z of [-1, 1]) { k.add('dark', rbox(.12, .62, .28, .05), x, y, z * (w + .36)); k.add('chrome', box(.012, .52, .2), x - .066, y, z * (w + .36)); k.add('dark', box(.05, .04, .34), x, y + .2, z * (w + .14)); k.add('dark', box(.05, .04, .34), x, y - .2, z * (w + .14)); } };
 
-function truck(kind, text = 'Dispatched!', long = 12.6) {
+function truck(kind, text = 'Dispatched!', long = 12.6, open = false) {
   const M = mats(), k = new Kit(), G = new T.Group(), body = new T.Group(), W = [], big = kind !== 'box';
   let x0, L, H, y0, r = big ? .52 : .48, front;
   if (big) {
@@ -169,7 +169,9 @@ function truck(kind, text = 'Dispatched!', long = 12.6) {
   }
   // the box or trailer
   const cx = x0 - L / 2, bw = big ? 2.58 : 2.46, hw = bw / 2;
-  k.add('white', rbox(L, H, bw, .07), cx, y0 + H / 2, 0); k.add('alu', rbox(L + .02, .2, bw + .05, .04), cx, y0 + .02, 0); k.add('alu', rbox(L + .02, .1, bw + .03, .03), cx, y0 + H - .02, 0); k.add('dark', box(L - .4, .16, 1), cx, y0 - .14, 0);
+  if (!open) k.add('white', rbox(L, H, bw, .07), cx, y0 + H / 2, 0);
+  else { k.add('white', box(L, .07, bw), cx, y0 + H - .035, 0); k.add('white', box(.07, H, bw), x0 - .035, y0 + H / 2, 0); k.add('white', box(.07, H, bw), x0 - L + .035, y0 + H / 2, 0); }
+  k.add('alu', rbox(L + .02, .2, bw + .05, .04), cx, y0 + .02, 0); k.add('alu', rbox(L + .02, .1, bw + .03, .03), cx, y0 + H - .02, 0); k.add('dark', box(L - .4, .16, 1), cx, y0 - .14, 0);
   const bx = x0 - L; k.add('dark', box(.02, H - .4, .03), bx - .006, y0 + H / 2 + .06, 0);
   for (const z of [-.92, -.36, .36, .92]) { k.add('chrome', cyl(.022, H - .34, 8), bx - .035, y0 + H / 2 + .05, z); k.add('chrome', box(.03, .05, .3), bx - .05, y0 + .95, z - Math.sign(z) * .1); }
   for (const z of [-1, 1]) { for (let i = 0; i < 3; i++) k.add('lampR', rbox(.13, .1, .06, .03), bx - .03, y0 + .02, z * (hw - .18 - i * .2), 0, PI / 2); k.add('alu', box(.1, .56, .1), bx + .16, y0 - .4, z * .7); k.add('lampA', rbox(.12, .07, .05, .02), x0 - .3, y0 + .02, z * (hw + .03)); }
@@ -179,7 +181,7 @@ function truck(kind, text = 'Dispatched!', long = 12.6) {
   const tw = innerWidth < 700 ? 1024 : 1536, sh = H - .34, th = Math.round(tw * sh / (L - .1)), can = document.createElement('canvas'); can.width = tw; can.height = th; const ctx = can.getContext('2d'); let word = text;
   const map = new T.CanvasTexture(can); map.colorSpace = T.SRGBColorSpace; map.anisotropy = 12;
   const draw = () => { paintSide(ctx, tw, th, word, L); map.needsUpdate = true; }; draw(); document.fonts?.load('800 100px Archivo').then(draw, () => { });
-  const sideM = new T.MeshStandardMaterial({ map, roughness: .36 });
+  const sideM = new T.MeshStandardMaterial({ map, roughness: .36, transparent: open });
   // the far side is drawn mirrored nose to tail so the red block still sits at the cab
   const far = document.createElement('canvas'); far.width = tw; far.height = th; const fmap = new T.CanvasTexture(far); fmap.colorSpace = T.SRGBColorSpace; const fc = far.getContext('2d');
   const drawFar = () => { fc.save(); fc.clearRect(0, 0, tw, th); fc.translate(tw, 0); fc.scale(-1, 1); paintSide(fc, tw, th, '', L); fc.restore(); fc.font = ctx.font; try { fc.fontStretch = 'expanded'; } catch (e) { } fc.fillStyle = '#0a2229'; fc.textAlign = 'center'; fc.textBaseline = 'middle'; fc.fillText(word, tw * .58, th * .53); fmap.needsUpdate = true; }; drawFar(); document.fonts?.load('800 100px Archivo').then(drawFar, () => { });
@@ -187,6 +189,7 @@ function truck(kind, text = 'Dispatched!', long = 12.6) {
   s1.position.set(cx, y0 + H / 2 + .03, hw + .006); s2.position.set(cx, y0 + H / 2 + .03, -hw - .006); s2.rotation.y = PI; s1.receiveShadow = s2.receiveShadow = true; body.add(s1, s2);
   const tape = cv(64, 8, (c) => { c.fillStyle = '#d21f12'; c.fillRect(0, 0, 38, 8); c.fillStyle = '#fff'; c.fillRect(38, 0, 26, 8); }); tape.wrapS = T.RepeatWrapping; tape.repeat.x = L / .75;
   const tm = new T.MeshStandardMaterial({ map: tape, emissive: 0xffffff, emissiveMap: tape, emissiveIntensity: .18, roughness: .4 }); for (const z of [-1, 1]) { const p = new T.Mesh(new T.PlaneGeometry(L - .2, .075), tm); p.position.set(cx, y0 + .02, z * (hw + .03)); if (z < 0) p.rotation.y = PI; body.add(p); }
+  const hold = open ? cargoHold(body, { L, H, bw, hw, x0, y0, cx, sideM, s1, tw, th }) : null;
   G.add(body);
   // wheels, one instanced mesh per part
   const inst = []; for (const deep of [0, 1]) { const ax = W.filter(w => w[2] === deep), kk = wheelKit(r, ax[0][1], deep); for (const m in kk.b) { const im = new T.InstancedMesh(kk.geo(m), M[m], ax.length * 2); im.castShadow = true; im.receiveShadow = true; im.frustumCulled = false; G.add(im); inst.push([im, ax]); } }
@@ -201,8 +204,34 @@ function truck(kind, text = 'Dispatched!', long = 12.6) {
   for (const z of [-1, 1]) { const c = new T.Mesh(new T.CylinderGeometry(.16, 2.3, 17, 28, 1, true), beamM); c.rotation.z = PI / 2; c.rotation.order = 'ZYX'; c.position.set(front + 8.55, ly - .32, z * (lz + .1)); c.scale.x = .55; G.add(c); }
   const lamps = (v, beam = v) => { M.lampW.emissiveIntensity = .5 + v * 5; M.lampR.emissiveIntensity = .5 + v * 2.4; M.lampA.emissiveIntensity = .5 + v * 2.6; tm.emissiveIntensity = .06 + v * .3; glows.forEach(([p, t]) => { p.material.opacity = v * t; }); beamM.uniforms.o.value = beam; };
   lamps(0);
-  return { g: G, body, roll, lamps, front, back: bx, ly, setName: t => { if (t === word) return; word = t; draw(); drawFar(); }, env: v => { for (const m of Object.values(M)) m.envMapIntensity = v; sideM.envMapIntensity = s2.material.envMapIntensity = v; } };
+  return { g: G, body, roll, lamps, front, back: bx, ly, hold, setName: t => { if (t === word) return; word = t; draw(); drawFar(); }, env: v => { for (const m of Object.values(M)) m.envMapIntensity = v; sideM.envMapIntensity = s2.material.envMapIntensity = v; } };
 }
+
+/* ---------- a trailer you can look into ---------- */
+// The near wall fades to glass and shows a row of stacks. slots: [{ f: how full, g: how much is only offered, t: a word above it, on: today, tone }]
+let cartonT; const cartonTex = () => cartonT ??= cv(160, 120, (c, w, h) => { c.fillStyle = '#d3a267'; c.fillRect(0, 0, w, h); c.fillStyle = 'rgba(90,52,14,.10)'; for (let i = 0; i < 40; i++) c.fillRect(0, i * 3, w, 1); c.fillStyle = 'rgba(255,240,214,.5)'; c.fillRect(0, h * .42, w, h * .13); c.strokeStyle = 'rgba(82,46,12,.75)'; c.lineWidth = 7; c.strokeRect(0, 0, w, h); c.fillStyle = '#f6f3ea'; c.fillRect(w * .62, h * .66, w * .24, h * .2); c.fillStyle = 'rgba(10,34,41,.7)'; c.fillRect(w * .65, h * .71, w * .17, 3); c.fillRect(w * .65, h * .77, w * .11, 3); });
+const cargoHold = (body, { L, H, bw, hw, x0, y0, cx, sideM, s1, tw, th }) => {
+  const tiny = innerWidth < 700, band = tiny ? .86 : .62, wall = new T.Mesh(box(L - .1, H - .1, .04), new T.MeshStandardMaterial({ color: 0xdfe8e6, roughness: .85 })), floor = new T.Mesh(box(L - .1, .06, bw - .1), new T.MeshStandardMaterial({ color: 0x9b7a52, roughness: .9 }));
+  wall.position.set(cx, y0 + H / 2, -hw + .05); floor.position.set(cx, y0 + .1, 0); body.add(wall, floor);
+  const can = document.createElement('canvas'); can.width = tw; can.height = th; const c = can.getContext('2d'), map = new T.CanvasTexture(can); map.colorSpace = T.SRGBColorSpace; map.anisotropy = 12;
+  const pane = new T.Mesh(s1.geometry, new T.MeshBasicMaterial({ map, transparent: true, opacity: 0, depthWrite: false, toneMapped: false })); pane.position.copy(s1.position); pane.position.z += .008; pane.renderOrder = 6; pane.visible = false; body.add(pane); s1.renderOrder = 7;
+  const mats = [0xffffff, 0xe3c39a].map(color => new T.MeshStandardMaterial({ map: cartonTex(), color, roughness: .82 })), ghost = new T.MeshStandardMaterial({ map: cartonTex(), color: 0xffffff, roughness: .8, transparent: true, opacity: .32, depthWrite: false }), wood = new T.MeshStandardMaterial({ color: 0x8a6237, roughness: .9 });
+  let S = [], G = [], key = '', glass = 0, want = 0, wait = 0;
+  const paint = () => {
+    c.clearRect(0, 0, tw, th); const u = th / (H - .34), n = S.length || 1; c.fillStyle = 'rgba(196,226,232,.10)'; c.fillRect(0, 0, tw, th); c.fillStyle = 'rgba(240,246,245,.86)'; c.fillRect(0, 0, tw, band * u);
+    for (const [a, w] of [[.12, .05], [.19, .02], [.62, .07]]) { c.fillStyle = 'rgba(255,255,255,.13)'; c.beginPath(); c.moveTo(tw * (a + .05), 0); c.lineTo(tw * (a + .05 + w), 0); c.lineTo(tw * (a + w), th); c.lineTo(tw * a, th); c.fill(); }
+    c.textAlign = 'center'; c.textBaseline = 'middle'; const sz = (tiny ? .62 : .42) * u; c.font = `700 ${sz}px Archivo, Arial, sans-serif`;
+    for (let i = 0; i < n; i++) { const x = tw * i / n, w = tw / n, q = S[i]; if (i) { c.fillStyle = 'rgba(10,34,41,.30)'; c.fillRect(x - tw / 900, 0, tw / 450, th); } if (!q?.t) continue; const t = tiny ? q.t[0] : q.t, y = band * u * .53; if (q.on) { c.fillStyle = '#0a2229'; c.beginPath(); c.roundRect(x + w / 2 - c.measureText(t).width / 2 - sz * .38, y - sz * .62, c.measureText(t).width + sz * .76, sz * 1.24, sz * .3); c.fill(); } c.fillStyle = q.on ? '#fff' : q.past ? '#4a6067' : '#0a2229'; c.fillText(t, x + w / 2, y + sz * .06); }
+    map.needsUpdate = true;
+  };
+  const stack = (q, w) => { const g = new T.Group(), rows = q.rows || 3, top = H - .34 - band, rh = Math.min((top - .16) / rows, .72), full = q.f > 0 ? Math.max(1, Math.round(q.f * rows)) : 0, all = Math.max(full, q.g > 0 ? Math.max(full + 1, Math.round((q.f + q.g) * rows)) : 0), cw = w * .43, d = bw * .62; if (!all) return g;
+    const p = new T.Mesh(box(w * .9, .1, d + .1), full ? wood : ghost); p.position.set(0, .05, 0); g.add(p); for (let y = 0; y < Math.min(rows, all); y++) for (const x of [-1, 1]) { const m = new T.Mesh(box(cw, rh - .02, d), y < full ? mats[(q.tone || 0) % 2] : ghost); m.position.set(x * cw * .505, .1 + rh * (y + .5), ((y * 7 + x * 3) % 3 - 1) * .03); g.add(m); } return g; };
+  const settle = (g, e) => { const k = e < 1 ? 1 - Math.pow(1 - e, 3) * Math.cos(e * 5) : 1; g.visible = e > 0; g.scale.set(1, Math.max(.001, k), 1); g.position.y = y0 + .13 + (1 - Math.min(1, e * 1.4)) * .5; };
+  return {
+    set(list, again) { const k = JSON.stringify(list || []); if (again) { glass = 0; wait = 0; } if (k === key && !again) return; const old = S, was = G; key = k; S = list || []; want = S.length ? 1 : 0; const w = (L - .3) / (S.length || 1); G = S.map((q, i) => { const g = stack(q, w), same = !again && old.length === S.length && old[i] && old[i].f === q.f && old[i].g === q.g; g.position.x = x0 - L + .15 + (i + .5) * w; g.userData.e = same ? was[i].userData.e : 0; settle(g, g.userData.e); body.add(g); return g; }); for (const g of was) { body.remove(g); g.traverse(o => o.geometry?.dispose()); } paint(); document.fonts?.load('700 40px Archivo').then(paint, () => { }); },
+    tick(dt, there) { if (there) wait += dt; const on = want && (wait > .35 || calm); glass = calm ? want : clamp(glass + (on ? dt / .8 : want ? 0 : -dt / .3)); const e = glass * glass * (3 - 2 * glass); sideM.opacity = 1 - e; s1.visible = e < 1; sideM.depthWrite = e === 0; pane.visible = e > 0; pane.material.opacity = e; let t = calm ? 9 : glass > .35 ? dt : 0; G.forEach((g, i) => { if (g.userData.e >= 1 || i && G[i - 1].userData.e < .16 && !calm) return; g.userData.e = Math.min(1, g.userData.e + t / .55); settle(g, g.userData.e); }); },
+  };
+};
 
 /* ---------- light for reflections ---------- */
 const makeEnv = (R, a, b, c, soft = 1) => {
@@ -328,10 +357,10 @@ function showroom(canvas, first) {
 /* ---------- the sign up strip ---------- */
 function strip(canvas) {
   const R = renderer(canvas, true), S = new T.Scene(), cam = new T.OrthographicCamera(-1, 1, 1, -1, .1, 200); S.environment = makeEnv(R, '#6f9fae', '#ffe1c6', '#1d2527'); const key = new T.DirectionalLight(0xffecd6, 3); key.position.set(8, 16, 14); S.add(key, new T.HemisphereLight(0xcfe6ee, 0x2a2f30, 1.1));
-  const all = {}, get = k => all[k] ??= (() => { const t = truck(k, name, innerWidth < 700 ? 9.4 : 12.6); t.lamps(.8, .4); t.g.visible = false; S.add(t.g); return t; })(); let name = 'Your name here', cur = get('dry'), x = 0, to = 0, pad = 0; cur.g.visible = true;
-  const L = loop(R, canvas, (dt, w, h) => { const H = w < 700 ? 6.8 : 5.5, cy = H / 2 - .7, W = H * w / h, yaw = .3, c = Math.cos(yaw); cam.left = -W / 2; cam.right = W / 2; const px = x; x += (to - x) * (calm ? 1 : 1 - Math.exp(-dt * 6)); const half = (W / 2 - pad * W / w) / c, a = -half - cur.back + .7, b = half - cur.front - 1.6, q = lerp(a, Math.max(a, b), x); cur.roll((x - px) * (b - a)); cur.g.position.x = q; const dy = -q * Math.sin(Math.atan(7 / 60)) * Math.sin(yaw); cam.top = H / 2 + dy; cam.bottom = -H / 2 + dy; cam.position.set(Math.sin(yaw) * 60, cy + 7, Math.cos(yaw) * 60); cam.lookAt(0, cy, 0); cam.updateProjectionMatrix(); R.render(S, cam); });
-  return { run: L.run, once: L.once, go: (v, px = 0) => { to = clamp(v); pad = px; }, set(k, n) { if (n !== name) { name = n; for (const t of Object.values(all)) t.setName(n); } const t = get(k); if (t !== cur) { cur.g.visible = false; cur = t; cur.g.visible = true; } } };
+  const all = {}, get = k => all[k] ??= (() => { const t = truck(k, name, innerWidth < 700 ? 9.4 : 12.6, true); t.lamps(.8, .4); t.g.visible = false; S.add(t.g); return t; })(); let name = 'Your name here', cur = get('dry'), x = 0, to = 0, pad = 0, anew = false; cur.g.visible = true;
+  const L = loop(R, canvas, (dt, w, h) => { const H = w < 700 ? 6.8 : 5.5, cy = H / 2 - .7, W = H * w / h, yaw = .3, c = Math.cos(yaw); cam.left = -W / 2; cam.right = W / 2; const px = x; x += (to - x) * (calm ? 1 : 1 - Math.exp(-dt * 6)); const half = (W / 2 - pad * W / w) / c, a = -half - cur.back + .7, b = half - cur.front - 1.6, q = lerp(a, Math.max(a, b), x); cur.roll((x - px) * (b - a)); cur.hold.tick(dt, Math.abs(to - x) < .03); cur.g.position.x = q; const dy = -q * Math.sin(Math.atan(7 / 60)) * Math.sin(yaw); cam.top = H / 2 + dy; cam.bottom = -H / 2 + dy; cam.position.set(Math.sin(yaw) * 60, cy + 7, Math.cos(yaw) * 60); cam.lookAt(0, cy, 0); cam.updateProjectionMatrix(); R.render(S, cam); });
+  return { run: L.run, once: L.once, go: (v, px = 0) => { to = clamp(v); pad = px; if (anew) x = calm ? to : Math.max(-.15, to - .7); anew = false; }, cargo: (list, again) => cur.hold.set(list, again), set(k, n) { if (n !== name) { anew = true; name = n; for (const t of Object.values(all)) t.setName(n); } const t = get(k); if (t !== cur) { cur.g.visible = false; cur = t; cur.g.visible = true; } } };
 }
 const ok = () => { try { const c = document.createElement('canvas'); return !!(c.getContext('webgl2') || c.getContext('webgl')); } catch (e) { return false; } };
-return { film, showroom, strip, ok, hold: false };
+return { film, showroom, strip, truck, renderer, makeEnv, ok, hold: false };
 })();

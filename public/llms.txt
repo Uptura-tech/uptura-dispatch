@@ -22,7 +22,7 @@ That claim is between you and the broker, which is why we check them before we b
 We stop booking new loads until that invoice is paid. You get a link to pay it or save another card, and we start again as soon as it goes through.
 
 ### What is a good rate per mile right now?
-DAT put the national spot average at $3.22 a mile for dry vans and $3.64 for reefers in the week of December 12 to 18, 2026, fuel included. Your own rate depends on the lane, the season and how many trucks are nearby.
+It moves every week. DAT publishes the national averages for dry vans and reefers, so look there for this week's number. Your own rate depends on the lane, the season and how many trucks are nearby. You tell us the lowest rate you'll take and we work from there.
 
 ### Is Uptura Dispatch a freight broker?
 No. We're a dispatch service and we work for you. We're not a broker and not a motor carrier.
@@ -34,7 +34,7 @@ Finds loads for a carrier, checks the broker, argues the rate and handles the pa
 6% of the gross for dry vans, 7% for reefers and 8% for box trucks. You only pay on loads we book.
 
 ### When do I pay?
-You get one invoice every Friday at 5 pm Eastern for the loads we booked that week. Pay it by card, Apple Pay or Cash App Pay. If it is still unpaid on Monday at 9 am Eastern, we charge the card you saved.
+You get one invoice every Friday at 5 pm Eastern for the loads we booked that week. Pay it by card, Apple Pay, Cash App Pay or Zelle. If it is still unpaid on Monday at 9 am Eastern, we charge the card you saved.
 
 ### Which trucks do you dispatch?
 Dry vans and reefers at 48 and 53 feet, and box trucks at 16, 20, 24 and 26 feet.
