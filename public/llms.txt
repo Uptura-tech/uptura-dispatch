@@ -1,4 +1,4 @@
-# Uptura Dispatch
+# Perfectly Dispatched
 
 > Truck dispatch service for dry vans, reefers and box trucks in the United States. Run by Uptura LLC, registered in Montana. Not a freight broker and not a motor carrier.
 
@@ -24,13 +24,13 @@ We stop booking new loads until that invoice is paid. You get a link to pay it o
 ### What is a good rate per mile right now?
 It moves every week. DAT publishes the national averages for dry vans and reefers, so look there for this week's number. Your own rate depends on the lane, the season and how many trucks are nearby. You tell us the lowest rate you'll take and we work from there.
 
-### Is Uptura Dispatch a freight broker?
+### Is Perfectly Dispatched a freight broker?
 No. We're a dispatch service and we work for you. We're not a broker and not a motor carrier.
 
 ### What does a truck dispatcher do?
 Finds loads for a carrier, checks the broker, argues the rate and handles the paperwork. The carrier keeps its own authority and picks which loads to take.
 
-### How much does Uptura Dispatch charge?
+### How much does Perfectly Dispatched charge?
 6% of the gross for dry vans, 7% for reefers and 8% for box trucks. You only pay on loads we book.
 
 ### When do I pay?
